@@ -73,3 +73,16 @@
   .doc-content .cas-res table.cmp-table th { padding: 0.3rem 0.55rem; }
   .doc-content .cas-res table.cmp-table th { max-width: 8.5rem; }
 }
+
+/* ── Matrice de couverture (tableau des clauses couvertes) ── */
+.doc-content table.matrix-table { width: 100%; min-width: 36rem; }
+.doc-content table.matrix-table th, .doc-content table.matrix-table td { padding: 0.3rem 0.5rem; }
+.doc-content table.matrix-table thead tr:first-child th { height: 2rem; box-sizing: border-box; }
+.doc-content table.matrix-table thead tr:nth-child(2) th { top: 2rem; }
+.doc-content table.matrix-table th:not(.shade) { background: #fff; }
+.doc-content table.matrix-table .case, .doc-content table.matrix-table td.cov,
+.doc-content table.matrix-table td.nocov { text-align: center; }
+.doc-content table.matrix-table td.cov { position: relative; color: #00B050; font-size: 1.05rem; line-height: 1.2; }
+.doc-content .vh {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}

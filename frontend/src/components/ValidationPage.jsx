@@ -17,12 +17,16 @@
 // côte à côte sur écran assez large, empilées sinon), puis .cas-concl = conclusion.
 // Pour un nouveau cas, recopier ce schéma (mise en page dans validation.css).
 //
+// Le tableau des clauses couvertes de l'introduction (listes « 1, 2, 3 ») est affiché en
+// matrice de couverture (une colonne par cas, un point vert si couvert) : coverageMatrix.js.
+//
 // Les deux boutons (téléchargement, PDF) sont insérés à l'emplacement
 // <div data-slot="validation-actions"> de l'introduction (ValidationActions.jsx).
 
 import React from 'react'
 import DocPage from './DocPage'
 import ValidationActions from './ValidationActions'
+import { coverageMatrix } from './coverageMatrix'
 import './validation.css'
 
 import part1 from '../content/validation/1-introduction.html?raw'
@@ -33,5 +37,5 @@ const PARTS = [part1, part2, part3]
 const SLOTS = { 'validation-actions': <ValidationActions /> }
 
 export default function ValidationPage() {
-  return <DocPage parts={PARTS} numbered={false} slots={SLOTS} openFirst />
+  return <DocPage parts={PARTS} numbered={false} slots={SLOTS} openFirst transform={coverageMatrix} />
 }

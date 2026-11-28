@@ -20,10 +20,11 @@ const TALL_TABLE_ROWS = 25   // au-delà : hauteur limitée + en-tête collant
 const ACTIVE_OFFSET   = 120  // px depuis le haut de la fenêtre
 
 // ── Construction du document : numérotation, sommaire, renvois, tableaux ────
-export function buildDocument(parts, numbered = true) {
+export function buildDocument(parts, numbered = true, transform = null) {
   const doc = new DOMParser().parseFromString(
     `<body>${parts.join('\n')}</body>`, 'text/html',
   )
+  if (transform) transform(doc)   // transformation propre au document, avant numérotation et mise en page
   const counters = [0, 0, 0]
   const flat = []        // tous les titres, dans l'ordre
   const roots = []       // arborescence
@@ -160,8 +161,10 @@ function Toc({ roots, open, activeId, onToggle, onGo, numbered }) {
 // numbered  : numérote les titres (1, 1.1, 1.1.1) dans le texte et le sommaire
 // slots     : { nom: <Élément React> } — remplace les <div data-slot="nom"> du contenu
 // openFirst : déplie les entrées de premier niveau du sommaire au départ
-export default function DocPage({ parts, numbered = true, slots = {}, openFirst = false }) {
-  const built = useMemo(() => buildDocument(parts, numbered), [parts, numbered])
+// transform : fonction(doc) qui modifie le document HTML analysé avant affichage (facultatif ;
+//             doit être définie hors du composant pour rester stable)
+export default function DocPage({ parts, numbered = true, slots = {}, openFirst = false, transform = null }) {
+  const built = useMemo(() => buildDocument(parts, numbered, transform), [parts, numbered, transform])
   const byId = useMemo(
     () => Object.fromEntries(built.flat.map((n) => [n.id, n])), [built],
   )
