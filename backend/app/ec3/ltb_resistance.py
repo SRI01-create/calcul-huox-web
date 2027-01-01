@@ -19,10 +19,11 @@ Formules extraites — différences H vs U
       carbon+S : MAX(0.2, 0.3·b/h)
       inox     : 0.4
 
-  H — α_LT_mod (col CU uniquement — méthode "modifiée" §6.3.2.3)
-      L : MAX(0, 0.4 − 0.2·(b/h)·λ̄_LT²)
-      S : MAX(0, 0.5 − 0.25·(b/h)·λ̄_LT²)
-      [identique carbone et inox pour α_LT_mod]
+  H — α_LT (col CU uniquement)
+      carbon+L : MAX(0, 0.4 − 0.2·(b/h)·λ̄_LT²)    (α_LT_mod, §6.3.2.3)
+      carbon+S : MAX(0, 0.5 − 0.25·(b/h)·λ̄_LT²)   (α_LT_mod, §6.3.2.3)
+      inox     : 0.76 (L et S — NF EN 1993-1-4 §5.4.3.1 ; diffère de
+                 l'Excel, qui reprend α_LT_mod du carbone)
 
   H — borne supérieure χ_LT
       carbon : MIN(1/λ̄², 1, 1/(Φ+√(Φ²−λ̄²)))
@@ -101,19 +102,24 @@ def lambda_LT0_U(is_stainless: bool) -> float:
 # ─── Helper α_LT ──────────────────────────────────────────────────────────────
 
 def alpha_LT_H(
+    is_stainless: bool,
     fabrication: str,
     b: float,
     h: float,
     lambda_bar_LT: float,
 ) -> float:
     """
-    Facteur d'imperfection modifié α_LT pour sections H (méthode §6.3.2.3).
+    Facteur d'imperfection α_LT pour sections H.
 
-    Formule (identique carbone et inox)
-    ------------------------------------
-    L : MAX(0, 0.4 − 0.2·(b/h)·λ̄²)
-    S : MAX(0, 0.5 − 0.25·(b/h)·λ̄²)
+    Règle
+    -----
+    inox     : 0.76, laminé ou soudé (NF EN 1993-1-4 §5.4.3.1)
+    carbone  : α_LT modifié (méthode §6.3.2.3)
+        L : MAX(0, 0.4 − 0.2·(b/h)·λ̄²)
+        S : MAX(0, 0.5 − 0.25·(b/h)·λ̄²)
     """
+    if is_stainless:
+        return 0.76
     ratio = b / h
     lam2  = lambda_bar_LT ** 2
     if fabrication == "L":
@@ -286,7 +292,7 @@ def ltb_resistance(
         Mb = None ; r_LTB = None ; alpha = None ; chi_val = None
     else:
         if section_type == "H":
-            alpha     = alpha_LT_H(fabrication, b, h, lam_LT)
+            alpha     = alpha_LT_H(is_stainless, fabrication, b, h, lam_LT)
             use_cap   = not is_stainless          # borne 1/λ̄² pour carbone H
         else:  # U
             alpha     = alpha_LT_U(is_stainless, CO)
