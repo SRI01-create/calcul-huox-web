@@ -12,8 +12,8 @@ Fonctions publiques
 
     My_N_Rd_HU(My_V_Rd, n_N, A, b_mm, tf_mm)   → float | None  (BG — H et U)
     Mz_N_Rd_HU(Mz_V_Rd, n_N, A, b_mm, tf_mm)   → float | None  (BH — H et U)
-    My_N_Rd_O (My_V_Rd, n_N, A, b_mm, t_mm)    → float | None  (BG — O)
-    Mz_N_Rd_O (Mz_V_Rd, n_N, A, h_mm, t_mm)    → float | None  (BH — O)
+    My_N_Rd_O (My_V_Rd, n_N, A, b_mm, t_mm, is_circular) → float | None  (BG — O)
+    Mz_N_Rd_O (Mz_V_Rd, n_N, A, h_mm, t_mm, is_circular) → float | None  (BH — O)
     MN_Rd_X   (MV_Rd,   n_N)                    → float | None  (BG/BH — X)
 
     ratio_combined_H  (section_class, My_Ed, Mz_Ed,
@@ -165,12 +165,20 @@ def Mz_N_Rd_HU(
 
 # ─── O ──────────────────────────────────────────────────────────────────────
 
+def _MN_Rd_CHS(MV_Rd: float, n_N: float) -> float | None:
+    """M,N,Rd d'un tube rond : MV,Rd · (1 − n_N^1.7). None si n_N ≥ 1."""
+    if n_N >= 1.0:
+        return None
+    return MV_Rd * (1.0 - n_N ** 1.7)
+
+
 def My_N_Rd_O(
     My_V_Rd: float | None,
     n_N: float,
     A: float,
     b_mm: float | None,
     t_mm: float,
+    is_circular: bool,
 ) -> float | None:
     """
     My,N,Rd pour sections creuses O [N.m].
@@ -180,10 +188,14 @@ def My_N_Rd_O(
     a_y = MIN(0.5, (A − 2·b_m·t_m) / A)   [faces perpendiculaires à y]
     My,N,Rd = MIN(My,V,Rd ; My,V,Rd · (1−n_N) / (1−0.5·a_y))
 
-    b_mm = None pour Tci → b_m = 0 → a_y = MIN(0.5, 1.0) = 0.5
+    Tubes ronds (is_circular) — diffère de l'Excel
+    ----------------------------------------------
+    My,N,Rd = My,V,Rd · (1 − n_N^1.7)          (EN 1993-1-1 §6.2.9.1)
     """
     if My_V_Rd is None:
         return None
+    if is_circular:
+        return _MN_Rd_CHS(My_V_Rd, n_N)
     b_eff = 0.0 if b_mm is None else b_mm
     a = _a_param(A, b_eff, t_mm)
     denom = 1.0 - 0.5 * a
@@ -199,6 +211,7 @@ def Mz_N_Rd_O(
     A: float,
     h_mm: float,
     t_mm: float,
+    is_circular: bool,
 ) -> float | None:
     """
     Mz,N,Rd pour sections creuses O [N.m].
@@ -209,9 +222,12 @@ def Mz_N_Rd_O(
     Mz,N,Rd = MIN(Mz,V,Rd ; Mz,V,Rd · (1−n_N) / (1−0.5·a_z))
 
     Même structure que My_N_Rd_O, axe différent.
+    Tubes ronds : Mz,N,Rd = Mz,V,Rd · (1 − n_N^1.7), identique à y.
     """
     if Mz_V_Rd is None:
         return None
+    if is_circular:
+        return _MN_Rd_CHS(Mz_V_Rd, n_N)
     a = _a_param(A, h_mm, t_mm)
     denom = 1.0 - 0.5 * a
     if denom <= 0.0:
