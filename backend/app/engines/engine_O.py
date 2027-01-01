@@ -149,8 +149,8 @@ def _check_row(row: pd.Series, pre: dict, rc: RCConfig) -> ElementLCResult:
     my_V = MV_Rd(my_c, Vy, vy_T, Vz, vz_T, classe)
     mz_V = MV_Rd(mz_c, Vy, vy_T, Vz, vz_T, classe)
     n_N  = n_N_factor(NEd_t, NEd_c, nt_rd, nc_rd)
-    my_N = My_N_Rd_O(my_V, n_N, pre["A"], pre["b"], pre["t"])
-    mz_N = Mz_N_Rd_O(mz_V, n_N, pre["A"], pre["h"], pre["t"])
+    my_N = My_N_Rd_O(my_V, n_N, pre["A"], pre["b"], pre["t"], pre["is_circular"])
+    mz_N = Mz_N_Rd_O(mz_V, n_N, pre["A"], pre["h"], pre["t"], pre["is_circular"])
 
     ratio_cVN = ratio_combined_O(
         classe, My, Mz, my_N, mz_N, my_V, mz_V, n_N, pre["is_circular"])
